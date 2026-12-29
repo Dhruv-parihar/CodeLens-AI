@@ -1,0 +1,42 @@
+[
+    {
+        "query": "Where does the ball collide with the paddle?",
+        "expected": ["BrickBreaker.handlePaddleCollision"]
+    },
+    {
+        "query": "How does the game detect collisions with bricks?",
+        "expected": ["BrickBreaker.handleBrickCollision"]
+    },
+    {
+        "query": "How are the bricks created?",
+        "expected": ["BrickBreaker.buildBricks"]
+    },
+    {
+        "query": "Where is the ball position reset?",
+        "expected": ["BrickBreaker.resetBall"]
+    },
+    {
+        "query": "How is the ball launched?",
+        "expected": ["BrickBreaker.launchBall"]
+    },
+    {
+        "query": "Where are game graphics rendered?",
+        "expected": ["BrickBreaker.paintComponent"]
+    },
+    {
+        "query": "How does the game handle keyboard presses?",
+        "expected": ["BrickBreaker.keyPressed"]
+    },
+    {
+        "query": "How does the game restart?",
+        "expected": ["BrickBreaker.newGame"]
+    },
+    {
+        "query": "How does the game initialise a new level?",
+        "expected": ["BrickBreaker.startLevel"]
+    },
+    {
+        "query": "Where is the main game update logic?",
+        "expected": ["BrickBreaker.update"]
+    }
+]
