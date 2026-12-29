@@ -1,20 +1,50 @@
 import json
+import sys
 import networkx as nx
 
+from pathlib import PurePosixPath
+from itertools import islice
 from backend.analyser import analyse_codebase
+from backend.java_dependencies import add_java_dependencies
 
 
-def resolve_python_import(module, files):
+def resolve_python_import(module, files, source="", name=None):
 
-    if not module or module.startswith("."):
+    if module is None:
         return None
 
-    module_path = module.replace(".", "/")
+    if module.startswith("."):
 
-    candidates = [
+        level = len(module) - len(module.lstrip("."))
+        remainder = module.lstrip(".")
+
+        package = list(PurePosixPath(source).parent.parts)
+
+        if level > len(package):
+            return None
+
+        if level > 1:
+            package = package[:-(level - 1)]
+
+        parts = package + remainder.split(".") if remainder else package
+
+        module_path = "/".join(parts)
+
+    else:
+        module_path = module.replace(".", "/")
+
+    candidates = []
+
+    if name and name != "*":
+        candidates.extend([
+            f"{module_path}/{name}.py",
+            f"{module_path}/{name}/__init__.py"
+        ])
+
+    candidates.extend([
         module_path + ".py",
         module_path + "/__init__.py"
-    ]
+    ])
 
     for candidate in candidates:
         if candidate in files:
@@ -28,10 +58,7 @@ def build_dependency_graph(report):
     graph = nx.DiGraph()
 
     symbols = report["intelligence"]["symbols"]
-
-    files = {
-        file["path"] for file in symbols
-    }
+    files = {file["path"] for file in symbols}
 
     unresolved_imports = []
 
@@ -51,9 +78,10 @@ def build_dependency_graph(report):
         for item in file["imports"]:
 
             module = item.get("module")
+            name = item.get("name")
 
             target = resolve_python_import(
-                module, files
+                module, files, source, name
             )
 
             if target is not None:
@@ -66,12 +94,44 @@ def build_dependency_graph(report):
 
             else:
 
+                root_module = (module or "").split(".")[0]
+
+                if root_module in sys.stdlib_module_names:
+                    category = "standard_library"
+                else:
+                    category = "unresolved"
+
                 unresolved_imports.append({
                     "file": source,
-                    "module": module
+                    "module": module,
+                    "category": category
                 })
 
+    add_java_dependencies(graph, symbols, unresolved_imports)
+
     return graph, unresolved_imports
+
+
+def detect_cycles(graph, limit=100):
+    return list(islice(nx.simple_cycles(graph), limit))
+
+
+def analyse_impact(graph, node):
+
+    if node not in graph:
+        return {"error": "Node not found"}
+
+    return {
+        "node": node,
+        "direct_dependencies":
+            sorted(graph.successors(node)),
+        "direct_dependents":
+            sorted(graph.predecessors(node)),
+        "transitive_dependencies":
+            sorted(nx.descendants(graph, node)),
+        "potentially_affected":
+            sorted(nx.ancestors(graph, node))
+    }
 
 
 def graph_to_dict(graph):
@@ -109,5 +169,6 @@ if __name__ == "__main__":
 
         result = graph_to_dict(graph)
         result["unresolved_imports"] = unresolved
+        result["cycles"] = detect_cycles(graph)
 
         print(json.dumps(result, indent=4))

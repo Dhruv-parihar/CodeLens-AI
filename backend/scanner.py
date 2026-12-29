@@ -3,7 +3,7 @@ import json
 
 IGNORE_DIRS = {
     ".git", "venv", ".venv", "node_modules",
-    "__pycache__", "dist", "build", ".idea"
+    "__pycache__", "dist", "build", ".idea", "workspace", "reports"
 }
 
 LANGUAGES = {

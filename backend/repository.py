@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from backend.analyser import analyse_codebase
+from backend.pipeline import analyse_project
 from backend.report import handle_report
 
 WORKSPACE = Path(__file__).resolve().parent.parent / "workspace"
@@ -30,7 +30,7 @@ def temporary_analysis(url):
 
         print("Cloning temporary repository...")
         clone_repository(url, repo_path)
-        handle_report(analyse_codebase(repo_path))
+        handle_report(analyse_project(repo_path))
 
     print("\nTemporary repository removed.")
 
@@ -57,14 +57,14 @@ def persistent_analysis(url):
         print("Cloning repository...")
         clone_repository(url, repo_path)
 
-    handle_report(analyse_codebase(repo_path))
+    handle_report(analyse_project(repo_path))
 
     print(f"\nRepository saved at: {repo_path}")
 
 
 def analyse_repository(source):
     if os.path.isdir(source):
-        handle_report(analyse_codebase(source))
+        handle_report(analyse_project(source))
         return
 
     if not is_github_url(source):

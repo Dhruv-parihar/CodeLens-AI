@@ -19,6 +19,7 @@ def parse_java_file(file_path):
 
     report = {
         "language": "Java",
+        "package": None,
         "functions": [],
         "classes": [],
         "imports": [],
@@ -99,6 +100,9 @@ def parse_java_file(file_path):
                     "start_line": node.start_point.row + 1,
                     "end_line": node.end_point.row + 1
                 })
+
+        elif node.type == "package_declaration":
+            report["package"] = get_text(node).removeprefix("package ").rstrip(";").strip()
 
         elif node.type == "import_declaration":
 
